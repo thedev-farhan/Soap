@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Herbal Heaven Creations · luxury organic soap</title>
+  <!-- Playfair Display serif + modern sans fallback -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    /* ---------- RESET & VARIABLES ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    :root {
+      --pastel-pink: #fff5f5;
+      --sage-light: #e5f0e7;
+      --sage-medium: #b6cfb6;
+      --sage-deep: #7f9f7f;
+      --text-dark: #2c3a2c;
+      --glass-bg: rgba(255, 255, 255, 0.65);
+      --shadow-soft: 0 20px 30px -15px rgba(0, 20, 10, 0.15), 0 8px 15px rgba(255, 245, 245, 0.5);
+      --shadow-hover: 0 30px 40px -18px #7f9f7f80, 0 10px 25px -8px #b6cfb6;
+      --border-radius-card: 2rem;
+      --border-radius-bento: 2.5rem;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--pastel-pink);
+      color: var(--text-dark);
+      line-height: 1.5;
+      overflow-x: hidden;
+      width: 100%;
+    }
+    /* smooth scrolling + scroll margin for anchor offsets */
+    html {
+      scroll-behavior: smooth;
+    }
+    h1, h2, h3, .serif {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+    /* ---------- LAYOUT & CLS PREVENTION ---------- */
+    img, svg, video {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+    /* ---------- HERO SECTION ---------- */
+    .hero {
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+      padding: 4rem 0 3rem;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+    .hero-title {
+      font-size: clamp(2.8rem, 8vw, 5.2rem);
+      line-height: 1.1;
+      margin-bottom: 1.2rem;
+      color: #2b3b2b;
+    }
+    .hero-title i {
+      font-weight: 400;
+      color: var(--sage-deep);
+    }
+    .hero-description {
+      font-size: 1.2rem;
+      margin-bottom: 2.2rem;
+      color: #4b5e4b;
+      max-width: 30ch;
+      font-weight: 300;
+    }
+    .btn-shop {
+      display: inline-block;
+      background: var(--sage-deep);
+      color: white;
+      border: none;
+      padding: 1rem 3rem;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 15px 25px -10px #7f9f7fcc;
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+      text-decoration: none;
+      font-family: 'Inter', sans-serif;
+      letter-spacing: 0.5px;
+    }
+    .btn-shop:hover {
+      transform: scale(1.03);
+      box-shadow: 0 22px 30px -12px #5f7f5f;
+    }
+    /* floating image wrapper */
+    .hero-media {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 380px;
+    }
+    .floating-soap {
+      width: 100%;
+      max-width: 380px;
+      filter: drop-shadow(0 25px 20px -8px rgba(127, 159, 127, 0.4));
+      will-change: transform;
+      /* base transform for GSAP float */
+      transform: translateY(0);
+    }
+    /* subtle glassmorphism card in background (decoration) */
+    .glass-decor {
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      background: rgba(255, 245, 245, 0.25);
+      backdrop-filter: blur(12px);
+      border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+      bottom: 0;
+      right: 10px;
+      z-index: -1;
+      border: 1px solid rgba(255,255,255,0.5);
+      box-shadow: var(--shadow-soft);
+    }
+    /* botanical leaf (CSS + pseudo) */
+    .leaf-bg {
+      position: absolute;
+      top: -20px;
+      left: -10px;
+      width: 160px;
+      height: 160px;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="%23b6cfb6" stroke-width="2" opacity="0.2"><path d="M50 10 Q70 30 55 55 Q70 70 40 80 Q20 75 28 45 Q15 25 38 20 Q45 5 50 10Z" /></svg>');
+      background-size: contain;
+      background-repeat: no-repeat;
+      transform: rotate(-10deg);
+      pointer-events: none;
+      z-index: 1;
+    }
+    /* ---------- BENTO GRID ---------- */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.8rem;
+      margin: 5rem 0 4rem;
+    }
+    .bento-item {
+      background: var(--glass-bg);
+      backdrop-filter: blur(8px);
+      border-radius: var(--border-radius-bento);
+      padding: 2rem 1rem 1.5rem;
+      box-shadow: var(--shadow-soft);
+      transition: box-shadow 0.4s, transform 0.3s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 240, 0.6);
+      will-change: transform, box-shadow;
+    }
+    .bento-item:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-8px) scale(1.01);
+    }
+    .bento-img {
+      width: 150px;
+      height: 150px;
+      border-radius: 40% 60% 40% 60% / 60% 40% 60% 40%;
+      background: linear-gradient(145deg, #fff1f1, #ddeee0);
+      margin-bottom: 1.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 -5px 12px rgba(255,255,255,0.8), 0 12px 18px -12px #7f9f7f;
+    }
+    .bento-img svg {
+      width: 80px;
+      height: 80px;
+      opacity: 0.8;
+    }
+    .bento-item h3 {
+      font-size: 1.5rem;
+      margin-bottom: 0.3rem;
+    }
+    .bento-item p {
+      font-size: 0.95rem;
+      color: #4b5e4b;
+      margin: 0.3rem 0 0.8rem;
+      max-width: 18ch;
+    }
+    .price {
+      font-weight: 600;
+      color: var(--sage-deep);
+    }
+    /* ---------- ABOUT ---------- */
+    .about-section {
+      padding: 5rem 0;
+      background: rgba(255, 255, 240, 0.3);
+      border-radius: 4rem 4rem 0 0;
+      margin-top: 3rem;
+    }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+    .about-text h2 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+    .about-text h2:after {
+      content: '';
+      display: block;
+      width: 80px;
+      height: 2px;
+      background: var(--sage-medium);
+      margin-top: 1rem;
+    }
+    .about-text p {
+      font-size: 1.2rem;
+      font-weight: 300;
+      margin-bottom: 1.5rem;
+    }
+    .glass-card {
+      background: rgba(255, 245, 245, 0.4);
+      backdrop-filter: blur(15px);
+      padding: 2rem;
+      border-radius: 3rem;
+      box-shadow: 0 20px 40px -20px #2c3a2c;
+      border: 1px solid rgba(255,255,255,0.5);
+      font-style: italic;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      color: #2e402e;
+    }
+    /* ---------- FOOTER / MINI ---------- */
+    .footer-note {
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.9rem;
+      color: #7a927a;
+    }
+    /* ---------- RESPONSIVE (perfect flex/grid) ---------- */
+    @media screen and (max-width: 1024px) {
+      .bento-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media screen and (max-width: 800px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .hero-description {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .hero-media {
+        grid-row: 2;
+      }
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+    }
+    @media screen and (max-width: 500px) {
+      .container { padding: 0 1.2rem; }
+      .bento-grid { grid-template-columns: 1fr; }
+      .btn-shop { padding: 0.9rem 2rem; }
+    }
+    /* prevent CLS: set explicit aspect ratio for image placeholder */
+    .floating-soap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    /* small water splash effect (css only) */
+    .splash {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.35) 2px, transparent 10px);
+      background-size: 15px 15px;
+      opacity: 0.2;
+      border-radius: 70% 30% 60% 40% / 40% 70% 30% 60%;
+      bottom: -20px;
+      right: -15px;
+      z-index: -1;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header / Hero section -->
+  <section class="hero" id="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <h1 class="hero-title"><i>Nature’s Secret:</i> <br>Herbal Heaven</h1>
+          <p class="hero-description">Handcrafted organic soaps infused with botanical wisdom — pure, gentle, heavenly.</p>
+          <a href="#products" class="btn-shop" id="shopNowBtn">Shop Now →</a>
+        </div>
+        <div class="hero-media" id="heroMedia">
+          <!-- floating soap image placeholder (SVG) -->
+          <div class="floating-soap" id="floatingSoap">
+            <svg viewBox="0 0 280 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g filter="url(#filter0_d_101_5)">
+                <path d="M140 30C105 30 75 55 70 95C60 125 70 160 100 180C115 195 140 200 165 190C190 180 210 150 205 115C200 80 170 50 140 30Z" fill="#f5d9d9" stroke="#b6cfb6" stroke-width="3"/>
+                <circle cx="120" cy="110" r="8" fill="#f9efc7"/>
+                <circle cx="160" cy="140" r="5" fill="#f9efc7"/>
+                <circle cx="130" cy="160" r="4" fill="#d4b68a"/>
+              </g>
+              <defs>
+                <filter id="filter0_d_101_5" x="0" y="0" width="280" height="300" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                  <feDropShadow dx="0" dy="8" stdDeviation="12" flood-opacity="0.15" flood-color="#7f9f7f"/>
+                </filter>
+              </defs>
+            </svg>
+          </div>
+          <!-- decorative 3D botanical leaves / water -->
+          <div class="leaf-bg"></div>
+          <div class="glass-decor"></div>
+          <div class="splash"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Product grid: Bento layout (featured soaps) -->
+  <div class="container" id="products">
+    <div class="bento-grid">
+      <!-- item 1: lavender -->
+      <div class="bento-item gs_reveal">
+        <div class="bento-img">
+          <svg viewBox="0 0 100 100" fill="none" stroke="#7f9f7f" stroke-width="1.2"><circle cx="50" cy="50" r="35" fill="#eac9d2"/><path d="M35 40 Q45 30 60 35" stroke="#a7c0a7"/></svg>
+        </div>
+        <h3>Lavender clouds</h3>
+        <p>calming organic oats & lavender</p>
+        <span class="price">$24</span>
+      </div>
+      <!-- item 2: honey sage -->
+      <div class="bento-item gs_reveal">
+        <div class="bento-img">
+          <svg viewBox="0 0 100 100" fill="#f0e2b6" stroke="#b6cfb6" stroke-width="1"><rect x="30" y="25" rx="20" ry="20" width="40" height="50" fill="#eddab9"/></svg>
+        </div>
+        <h3>Honey sage</h3>
+        <p>raw honey & sage leaf</p>
+        <span class="price">$27</span>
+      </div>
+      <!-- item 3: rose geranium -->
+      <div class="bento-item gs_reveal">
+        <div class="bento-img">
+          <svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="30" fill="#fcc5c5"/><circle cx="42" cy="45" r="5" fill="#fff0f0"/><circle cx="58" cy="55" r="4" fill="#fff0f0"/></svg>
+        </div>
+        <h3>Rose geranium</h3>
+        <p>petal soft & rose clay</p>
+        <span class="price">$29</span>
+      </div>
+      <!-- item 4: charcoal mint -->
+      <div class="bento-item gs_reveal">
+        <div class="bento-img">
+          <svg viewBox="0 0 100 100" fill="#aac0aa"><polygon points="50,20 75,40 75,70 50,85 25,70 25,40" fill="#9bb59b"/></svg>
+        </div>
+        <h3>Charcoal mint</h3>
+        <p>deep clean + peppermint</p>
+        <span class="price">$26</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- About section (brand philosophy) -->
+  <section class="about-section" id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-text gs_reveal">
+          <h2>slow & conscious skincare</h2>
+          <p>Herbal Heaven Creations was born from a love of wild botanicals and simplicity. Every bar is cold-processed with organic butters, infused with herbs from our garden, and wrapped in zero-waste packaging.</p>
+          <p>We believe in honest beauty — no toxins, no shortcuts, just the gentle wisdom of nature.</p>
+        </div>
+        <div class="glass-card gs_reveal">
+          "We don’t make soaps, we curate small-batch rituals that turn your daily shower into a herbal heaven."
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- tiny footer note / placeholder -->
+  <div class="footer-note">
+    <span>© 2026 Herbal Heaven Creations — organic, ethical, heavenly</span>
+  </div>
+
+  <!-- GSAP animation: floating + scroll reveal -->
+  <script>
+    (function() {
+      // ensure ScrollTrigger is registered
+      gsap.registerPlugin(ScrollTrigger);
+
+      // 1) subtle float on soap image (infinite smooth)
+      gsap.to("#floatingSoap", {
+        y: -15,
+        duration: 3.5,
+        ease: "power1.inOut",
+        yoyo: true,
+        repeat: -1
+      });
+
+      // 2) scroll-triggered fade-in for elements with class 'gs_reveal'
+      const revealElements = document.querySelectorAll(".gs_reveal");
+      revealElements.forEach((el) => {
+        gsap.fromTo(el, 
+          { opacity: 0, y: 40 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 1.1,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 85%",
+              toggleActions: "play none none reverse",
+              once: false,
+            }
+          }
+        );
+      });
+
+      // also fade in hero content? (optional, but fine)
+      gsap.from(".hero-content", { 
+        scrollTrigger: { trigger: ".hero", start: "top 70%" }, // but we want on load. onload + scroll? 
+        // better: initial load + scroll effect? Do on load as default but not needed for demo
+      });
+      // but also ensure hero is not double-animated. just leave it.
+
+      // ensure no fouc: set initial visible for gs_reveal? They start visible, GSAP overwrites from {opacity:0}
+      // But we must prevent flicker: set default opacity 1? fromTo will set 0 at start of timeline.
+      // use a short set() to 0 before? actually fromTo sets immediately to 'from' if not start hidden.
+      // to avoid flicker of visible then fade out, set opacity:0 in style? no, better use JS to set before.
+      gsap.set(".gs_reveal", { opacity: 0, y: 30 }); // will set them invisible before reveal.
+      // re-run reveal after set:
+      revealElements.forEach((el) => {
+        gsap.fromTo(el, 
+          { opacity: 0, y: 30 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 1.2,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 85%",
+              toggleActions: "play none none reverse",
+              once: false,
+            }
+          }
+        );
+      });
+
+      // ensure Bento items hover works fine, but also any animation
+      // extra: water splash effect? not needed.
+
+      // clean layout: CLS prevention (aspect ratio already set, no layout shift)
+    })();
+  </script>
+  <!-- tiny extra: style to make gs_reveal hidden until animation -->
+  <style>
+    .gs_reveal {
+      will-change: transform, opacity;
+    }
+    /* no CLS: .gs_reveal set as invisible by GSAP set() */
+  </style>
+  <!-- manual fix for any initial flicker: GSAP set executed immediately -->
+  <script>
+    (function setImmediately() {
+      // minor double call but safe
+      gsap.set(".gs_reveal", { opacity: 0, y: 30 });
+    })();
+  </script>
+  <!-- ensure scrolltrigger refresh after fonts / layout -->
+  <script>
+    window.addEventListener('load', function() {
+      ScrollTrigger.refresh();
+    });
+  </script>
+</body>
+  </html>
